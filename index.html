@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק דילמות ברשת - 15 דקות</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Assistant', sans-serif;
+            background: linear-gradient(135deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+        }
+
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid white;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #ffffff;
+            z-index: 10;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+        }
+
+        .scaffold-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-right: 5px solid #fbbf24;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            border-radius: 4px;
+            transition: transform 0.2s;
+        }
+
+        .scaffold-card:hover {
+            transform: translateX(-5px);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .dilemma-display {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            border: 1px dashed rgba(255,255,255,0.4);
+        }
+
+        .timer-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container max-w-5xl px-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- צד ימין: המשחק -->
+        <div class="glass-panel text-center">
+            <h1 class="text-3xl font-bold mb-2">גלגל הדילמות</h1>
+            <p class="text-lg mb-6 opacity-90">סובבו ודברו בזוגות על המקרה שיעלה</p>
+            
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <canvas id="wheelCanvas" width="400" height="400"></canvas>
+            </div>
+
+            <button onclick="spinWheel()" id="spinBtn" class="mt-4 bg-white hover:bg-yellow-400 text-indigo-900 font-extrabold py-4 px-10 rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-2xl text-xl">
+                סובב את הגלגל!
+            </button>
+
+            <div id="dilemmaResult" class="dilemma-display">
+                מוכנים להתחיל? לחצו על הכפתור...
+            </div>
+        </div>
+
+        <!-- צד שמאל: עזרי דיבור וטיימר -->
+        <div class="glass-panel flex flex-col justify-between">
+            <div>
+                <h2 class="text-2xl font-bold mb-6 border-b border-white/20 pb-2 text-yellow-400">איך כדאי להתחיל?</h2>
+                <div class="space-y-4">
+                    <div class="scaffold-card">"לפי דעתי, הכי חשוב ש..."</div>
+                    <div class="scaffold-card">"אני מבין את הצד שלך, אבל..."</div>
+                    <div class="scaffold-card">"מה היה קורה אם היינו מנסים ל...?"</div>
+                    <div class="scaffold-card">"זו נקודה ממש טובה, לא חשבתי על זה."</div>
+                    <div class="scaffold-card">"אני בחיים לא הייתי מעלה את זה כי..."</div>
+                    <div class="scaffold-card">"מצד אחד זה מצחיק, אבל מצד שני..."</div>
+                </div>
+            </div>
+            
+            <div class="mt-8 timer-box">
+                <h3 class="text-lg font-bold mb-2 opacity-80">זמן לדיון:</h3>
+                <div id="timer" class="text-5xl font-mono font-bold text-yellow-400">02:00</div>
+                <div class="flex justify-center gap-4 mt-3">
+                    <button onclick="startTimer()" class="bg-green-500 hover:bg-green-600 px-4 py-1 rounded text-sm font-bold">הפעל</button>
+                    <button onclick="resetTimer()" class="bg-red-500 hover:bg-red-600 px-4 py-1 rounded text-sm font-bold">איפוס</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const dilemmas = [
+        "חבר העלה תמונה מביכה שלך בלי לבקש.",
+        "פתחו קבוצת ווטסאפ נגד מישהו מהכיתה.",
+        "קיבלת הודעה מוזרה מאדם שאתה לא מכיר.",
+        "חברה טובה שיתפה סוד אישי שלך בסטורי.",
+        "מישהו כתב תגובה פוגענית על פוסט שלך.",
+        "כולם הוזמנו למסיבה ורק אותך שכחו.",
+        "ראית חבר משתמש בטלפון להעתקה במבחן.",
+        "מישהו מצלם סרטון בבית ספר בלי ששמת לב."
+    ];
+
+    const colors = ['#e63946', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51', '#8d99ae', '#457b9d', '#6d597a'];
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentRotation = 0;
+    let isSpinning = false;
+
+    function drawWheel() {
+        const sliceAngle = (2 * Math.PI) / dilemmas.length;
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = centerX - 10;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < dilemmas.length; i++) {
+            ctx.beginPath();
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, i * sliceAngle, (i + 1) * sliceAngle);
+            ctx.fill();
+            ctx.strokeStyle = "white";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // כיתוב מספר הדילמה על הגלגל
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate(i * sliceAngle + sliceAngle / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 20px Assistant";
+            ctx.fillText((i + 1), radius - 30, 10);
+            ctx.restore();
+        }
+    }
+
+    function spinWheel() {
+        if (isSpinning) return;
+        
+        isSpinning = true;
+        const extraDegrees = Math.floor(Math.random() * 360) + 1800; // לפחות 5 סיבובים
+        currentRotation += extraDegrees;
+        
+        canvas.style.transition = "transform 4s cubic-bezier(0.15, 0, 0.15, 1)";
+        canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+        // נטרול הכפתור בזמן סיבוב
+        const btn = document.getElementById('spinBtn');
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+
+        setTimeout(() => {
+            isSpinning = false;
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            
+            const actualRotation = currentRotation % 360;
+            // חישוב המיקום לפי כיוון השעון וההיסט של הציור
+            const index = Math.floor((360 - actualRotation) / (360 / dilemmas.length)) % dilemmas.length;
+            
+            document.getElementById('dilemmaResult').innerHTML = 
+                `<span class="text-yellow-400 ml-2">דילמה ${index + 1}:</span> ${dilemmas[index]}`;
+            
+            startTimer(); 
+        }, 4000);
+    }
+
+    // לוגיקת טיימר
+    let timeLeft = 120;
+    let timerInterval;
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeLeft = 120;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timer').innerText = "זמן נגמר!";
+                document.getElementById('timer').classList.add('text-red-500');
+            }
+        }, 1000);
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        timeLeft = 120;
+        document.getElementById('timer').classList.remove('text-red-500');
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        document.getElementById('timer').innerText = 
+            `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    window.onload = drawWheel;
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
